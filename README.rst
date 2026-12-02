@@ -15,16 +15,17 @@ Example
 -------
 
 ::
-  
+
   import numpy as np
-  from scipy.spatial.distance import euclidean
 
   from fastdtw import fastdtw
 
-  x = np.array([[1,1], [2,2], [3,3], [4,4], [5,5]])
-  y = np.array([[2,2], [3,3], [4,4]])
-  distance, path = fastdtw(x, y, dist=euclidean)
+  x = np.array([[1, 1], [2, 2], [3, 3], [4, 4], [5, 5]])
+  y = np.array([[2, 2], [3, 3], [4, 4]])
+  distance, path = fastdtw(x, y, dist=2)
   print(distance)
+
+Passing a positive integer ``p`` to ``dist`` (such as ``dist=2`` for Euclidean distance) uses the built-in p-norm calculation, which avoids Python callback overhead and runs substantially faster than passing a callable such as ``scipy.spatial.distance.euclidean``.
 
 References
 ----------
