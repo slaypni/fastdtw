@@ -2,9 +2,9 @@
 # -*- coding: utf-8 -*-
 
 from __future__ import absolute_import, division
+import math
 import numbers
 import numpy as np
-from collections import defaultdict
 
 try:
     range = xrange
@@ -132,15 +132,27 @@ def dtw(x, y, dist=None):
 
 def __dtw(x, y, window, dist):
     len_x, len_y = len(x), len(y)
+    if (len_x == 0) != (len_y == 0):
+        raise ValueError('x and y cannot have zero length unless both are empty')
     if window is None:
         window = [(i, j) for i in range(len_x) for j in range(len_y)]
     window = ((i + 1, j + 1) for i, j in window)
-    D = defaultdict(lambda: (float('inf'),))
-    D[0, 0] = (0, 0, 0)
+    D = {(0, 0): (0, 0, 0)}
     for i, j in window:
         dt = dist(x[i-1], y[j-1])
-        D[i, j] = min((D[i-1, j][0]+dt, i-1, j), (D[i, j-1][0]+dt, i, j-1),
-                      (D[i-1, j-1][0]+dt, i-1, j-1), key=lambda a: a[0])
+        best = None
+        for pi, pj in ((i - 1, j), (i, j - 1), (i - 1, j - 1)):
+            prev = D.get((pi, pj))
+            if prev is not None:
+                cost = prev[0]
+                if best is None or cost < best[0] or (
+                    math.isnan(best[0]) and not math.isnan(cost)
+                ):
+                    best = (cost, pi, pj)
+        if best is not None:
+            D[i, j] = (best[0] + dt, best[1], best[2])
+    if (len_x, len_y) not in D:
+        raise ValueError('no valid warping path exists in window')
     path = []
     i, j = len_x, len_y
     while not (i == j == 0):
